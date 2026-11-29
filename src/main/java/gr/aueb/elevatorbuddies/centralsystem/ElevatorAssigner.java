@@ -1,58 +1,80 @@
 package gr.aueb.elevatorbuddies.centralsystem;
 
-import java.util.List;
+import gr.aueb.elevatorbuddies.elevatorcontrol.Elevator;
+import gr.aueb.elevatorbuddies.elevatorcontrol.Elevator.Direction;
+import gr.aueb.elevatorbuddies.elevatorcontrol.Elevator.ElevatorState;
 
+
+import java.util.List;
+import java.util.Objects;
 
 public class ElevatorAssigner {
-    
+
     private final ElevatorRegistry elevatorRegistry;
     private final int totalFloors;
 
-    public ElevatorAssigner(ElevatorRegistry elevatorRegistry, int totalFloors) {
-        this.elevatorRegistry = elevatorRegistry;
+    public ElevatorAssigner (ElevatorRegistry elevatorRegistry, int totalFloors) {
+        this.elevatorRegistry = Objects.requireNonNull(elevatorRegistry, "elevatorRegistry must not be null");
+        if (totalFloors <= 0) {
+            throw new IllegalArgumentException("totalFloors must be positive");
+        }
         this.totalFloors = totalFloors;
     }
 
-    public String assignElevator(int orgin, int destination) {
-        if (orgin == destination) {
-            return null; //??
+    //return id of best elevator or null
+    public String assignElevator(int origin, int destination) {
+        // Ignore requests where the passenger is already at the destination floor
+        if (origin == destination) {
+            return null;
         }
 
-        boolean passengerGoingUp = destination > orgin;
-        List<ElevatorStatus> elevators = elevatorRegistry.getAllElevators //εκρεμεί μέθοδος απο elevator Registry
+        boolean goingUp = destination > origin;
 
-        String bestElevarorID = null;
+        //fetch elevator status from registry
+         List<Elevator> elevators = elevatorRegistry.getAllElevatorStatuses();
+        if (elevators == null || elevators.isEmpty()) {
+            return null;
+        }
+
+        Elevator bestElevator = null;
         double bestScore = Double.NEGATIVE_INFINITY;
 
-        for (ElevatorStatus elevator : elevators) {
-            if (!elevator.isAvailable()) {
+        for (Elevator elevator : elevators) {
+            //skip null entries and elevators that are out of service
+            if (elevator == null || elevator.getState() == ElevatorState.OUT_OF_SERVICE) {
                 continue;
             }
 
-            double score = calculateScore(elevator, orgin, passengersGoingUp);
-            if (score > bestScore) {
+            //higher score = better match for the request
+            double score = calculateScore(elevator, origin, goingUp);
+            if (bestElevator == null || score > bestScore) {
                 bestScore = score;
-                bestElevatorID = elevator.getID();
+                bestElevator = elevator;
             }
         }
-        return bestElevatorID;
+
+        //return null if no available elevator was found
+        return bestElevator != null ? bestElevator.getId() : null;
     }
 
-    private double calculateScore(ElevatorStatus elevator, int orgin, boolean passengersGoingUp) {
-        int distance = Math.abs(elevator.getCurrentFloor() - orgin);
-        double normalizedDistancePenalty = (totalFloors > 0) ? (distance*100.0)/totalFloors : distance * 10.0;
+    //score based on distance and on where elevator is moving
+    private double calculateScore(Elevator elevator, int origin, boolean goingUp) {
+        int currentFloor = elevator.getCurrentFloor();
+        Direction dir = elevator.getDirection();
 
-        double score = 1000.0 - normalizedDistancePenalty;
+        //penalize distance relative to building size
+        int distance = Math.abs(currentFloor - origin);
+        double penalty = (totalFloors > 0) ? (distance * 100.0) / totalFloors : distance * 10.0;
+        double score = 1000.0 - penalty;
 
-        if (passengersGoingUp && elevator.isMovingUp() && elevator.getCurrentFloor() <= orgin) {
-            score += 50.0;
-        } else if (!passengerGoingUp && elevator.isMovingDown() && elevator.getCurrentFloor() >= orgin) {
+        //plus points for elevators already heading toward the origin floor in the passenger's direction
+        if ((goingUp && dir == Direction.UP && currentFloor <= origin) ||
+            (!goingUp && dir == Direction.DOWN && currentFloor >= origin)) {
             score += 50.0;
         }
-
-        score -=elevator.getScheduledStopsCount() * 5.0;
 
         return score;
     }
-
 }
+
+
