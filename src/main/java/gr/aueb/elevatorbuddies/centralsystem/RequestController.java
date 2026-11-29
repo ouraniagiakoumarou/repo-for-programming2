@@ -57,8 +57,61 @@ public class RequestController {
                 sendResponse(exchange, 400, "{\" error\" : \"Empty request body.\"}");
                 return;
             }
-            //parse
-        }
+            //parse json request
+            JsonObject jsonRequest = JsonParser.parseString(requestBody).getAsJsonObject();
+            // check required fileds
+            if (!jsonRequest.get("fromFloor").isJsonPrimitive()
+            || !jsonRequest.get("fromFloor").getAsJsonPrimitive().isNumber()
+            || !jsonRequest.get("toFloor").isJsonPrimitive()
+            || !jsonRequest.get("toFloor").getAsJsonPrimitive().isNumber()) {
+                sendResponse( exchange, 400, "{\" error\":\"Floor values must be numbers.\"}");
+                return;
+            }
+            int fromFloor = jsonRequest.get("fromFloor").getAsInt();
+            int toFloor = jsonRequest.get("toFloor").getAsInt();
+            // validate floor range
+            if (fromFloor < 1 || fromFloor > totalFloors 
+                || toFloor < 1 || toFloor > totalFloors
+            ) {
+                sendResponse( exchange , 400 , "{\" error\":\"Invalid floor.\"}" );
+                return;
+            }
+            if (fromFloor == toFloor) {
+                sendResponse(
+                    exchange, 400 , "{\" error\":\"Origin and destination cannot be the same.\"}" 
+                );
+                return;
+            }
+            System.out.println("Recieved elevator request: " + fromFloor + " -> " + toFloor);
+            //assign elevator
+            String elevatorId = assigner.assignElevator(fromFloor, toFloor);
+            if (elevatorId == null || elevatorId.isBlank()) {
+                sendResponse(exchange, 503, "{\" error\":\"No available elevator.\"}");
+                return;
+            }
+            // successfull json
+            JsonObject jsonResponse = new JsonObject();
+            jsonResponse.addProperty("elevatorId", elevatorId);
+            sendRequest(exchange, 200, jsonResponse.toString());
 
+        } catch (JsonParseException | IllegalStateException | UnsupportedOperationException e) {
+            sendResponse(exchange, 400, "{\" error\":\"Invalid JSON request.\"}");
+        }
+        
+
+    }
+    private void sendResponse( HttpExchange exchange, int statusCode, String responseBody) throws IOException {
+        byte[] responseBytes= responseBody.getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().set("Content-Type", "Application/json; charset=UTF-8");
+        exchange.sendResponseHeaders(statusCode, responseBytes.length);
+        try (OutputStream outputStream= exchange.getResponseBody()) {
+            outputStream.write(responseBytes);
+        }
+    }
+    public void stopServer() {
+        if (server != null) {
+            server.stop(0);
+            System.out.println("Central System Server stopped");
+        }
     }
 }
