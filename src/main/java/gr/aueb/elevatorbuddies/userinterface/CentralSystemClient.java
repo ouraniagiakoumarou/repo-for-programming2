@@ -20,7 +20,7 @@ public class CentralSystemClient {
         this.minFloor = minFloor;
         this.maxFloor = maxFloor; 
         this.centralSystemUrl = "http://localhost:8080/api/central/request";
-        this.httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+        this.httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build(); //ai
     }
     // sends an elevator request to the Central System
     public String requestElevator(int originFloor, int destinationFloor) {
@@ -28,7 +28,7 @@ public class CentralSystemClient {
             System.out.println("Origin and destination floors cannot be the same.");
             return null;
         }
-        if (!isValidFloor(originFloor) || !isValidFloor(destinationFloor)) {
+        if (!isValidFloor(originFloor) || !isValidFloor(destinationFloor)) { // ai generated method
         System.out.println("Error: Floors must be between " + minFloor + " and " + maxFloor);
         return null;
         }
@@ -37,7 +37,7 @@ public class CentralSystemClient {
         try { 
             request = HttpRequest.newBuilder()
             .uri(URI.create(centralSystemUrl))
-            .timeout(Duration.ofSeconds(10))
+            .timeout(Duration.ofSeconds(10)) // ai generated
             .header("Content-Type", "application/json")
             .header("Accept", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
