@@ -27,7 +27,16 @@ public class UserInterfaceMain {
     }
     
     System.out.println("User Interface started successfully with starting floor: " + startFloor);
-    }
+    
+    CentralSystemClient centralSystemClient = new CentralSystemClient(3, 200);
+    ConsoleUI consoleUI = new CosnoleUI(
+        client,
+        startFloor,
+        minFloor,
+        maxFloor
+    );
+    consoleUI.start();
+}
 }
 
 
