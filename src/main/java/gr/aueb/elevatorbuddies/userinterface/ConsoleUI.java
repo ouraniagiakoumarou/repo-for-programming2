@@ -26,12 +26,12 @@ public class ConsoleUI {
         boolean running = true;
 
         System.out.println("=== Smart Elevator System - User Interface ===");
-        System.out.println("Οροφοσ εγκαταστασης¨: " + installationFloor);
+        System.out.println("Installation floor: " + installationFloor);
 
         while (running) {
-            System.out.println("\n1. Δηλωση οροφου προορισμου");
-            System.out.println("0. Εξοδος");
-            System.out.print("Επιλογη: ");
+            System.out.println("\n1. Select destination floor");
+            System.out.println("0. Exit");
+            System.out.print("Choice: ");
 
             int choice = readInt();
 
@@ -39,23 +39,23 @@ public class ConsoleUI {
                 handleElevatorRequest();
             } else if (choice == 0) {
                 running = false;
-                System.out.println("Εξοδος απο το προγραμμα.");
+                System.out.println("Exiting application.");
             } else {
-                System.out.println("Μη εγκυρη επιλογη. Δοκιμαστε ξανα.");
+                System.out.println("Invalid choice. Please try again.");
             }
         }
     }
 
 private void handleElevatorRequest() {
     if (centralSystemClient == null) {
-        System.out.println("Σφαλμα: δεν υπαρχει συνδεση με τον CentralSystemClient.");
+        System.out.println("Error: CentralSystemClient is not connected.");
         return;
     }
 
-    int destinationFloor = readFloor("Δωστε οροφο προορισμου (" + minFloor + " εως " + maxFloor + "): ");
+    int destinationFloor = readFloor("Enter destination floor (" + minFloor + " to " + maxFloor + "): ");
     
     if (destinationFloor == installationFloor) {
-        System.out.println("Βρισκεστε ηδη σε αυτο τον οροφο (" + installationFloor + ").");
+        System.out.println("You are already on this floor (" + installationFloor + ").");
         return;
     }
 
@@ -63,12 +63,12 @@ private void handleElevatorRequest() {
         String elevatorId = centralSystemClient.requestElevator(installationFloor, destinationFloor);
 
         if (elevatorId != null && !elevatorId.isBlank()) {
-            System.out.println("Ανελκυστηρας που ανατεθηκε: " + elevatorId);
+            System.out.println("Assigned elevator: " + elevatorId);
         } else {
-            System.out.println("Δεν εγινε αναθεση αναλκυστηρα.");
+            System.out.println("No elevator could be assigned.");
         }
     } catch (Exception e) {
-        System.out.println("Παρουσιαστηκε σφαλμα κατα την επικοινωνια με το συστημα: " + e.getMessage());
+        System.out.println("Error while communicating with the system: " + e.getMessage());
     }
 }
 
@@ -81,7 +81,7 @@ private int readFloor(String prompt) {
             return floor;
         }
 
-        System.out.println("Ο οροφος πρεπει να ειναι μεταξυ " + minFloor + " και " + maxFloor + ".");
+        System.out.println("Floor must be between " + minFloor + " and " + maxFloor + ".");
     }
 }
 
@@ -92,7 +92,7 @@ private int readInt() {
         try {
             return Integer.parseInt(input);
         } catch (NumberFormatException e) {
-            System.out.println("Δωστε εγκυρο ακεραιο αριθμο: ");
+            System.out.println("Please enter a valid integer:  ");
         }
     }
 }
