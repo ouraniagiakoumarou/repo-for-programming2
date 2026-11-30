@@ -12,7 +12,9 @@ import java.util.List;
  */
 public class StopManager {
     private final Elevator elevator; //για να γνωρίζουν σε ποιον όροφο είναι, προς τα πού πάει και ποια είναι τα όρια τπυ κτηρίου
-    private final List<Integer<stops = new ArrayList<>(); //στάσεις που περιμένουν
+    private final List<Integer>stops = new ArrayList<>(); //στάσεις που περιμένουν
+    private final int minFloor;
+    private final int maxFloor;
 
     public StopManager(Elevator elevator, int minFloor, int maxFloor) {
         this.elevator = elevator;
@@ -27,7 +29,7 @@ public class StopManager {
             return false;
         }
         if (stops.contains(floor)) {
-            return flase;
+            return false;
         }
         stops.add(floor);
         return true;
@@ -84,7 +86,7 @@ public class StopManager {
     }
 
     // Επιστρέφει αντίγραφο της λίστας (π.χ. για να τη δείξει ο controller στο Central System)
-    public synchronized List<Integer<getStops() {
+    public synchronized List<Integer>getStops() {
         return new ArrayList<>(stops);
     }
 }
