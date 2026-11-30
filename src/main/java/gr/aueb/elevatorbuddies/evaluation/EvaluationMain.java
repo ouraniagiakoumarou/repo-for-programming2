@@ -10,10 +10,13 @@ public class EvaluationMain {
         }
         System.out.println("Initialize Evaluation Module with scenario file: " + scenarioFilePath + "...");
         // 2. Initialize evaluation and testing components based on UML
+        String scenarioname;
+        double averageWaitingTime, averageTravelTime;
+        int reportedErrors, totalRequests, successfulRequests, failedRequests;
         TestScenario scenario = new TestScenario(scenarioFilePath);
         ScenarioRunner runner = new ScenarioRunner(scenario);
-        PerformanceMetrics metrics = new PerformanceMetrics();
-        EvaluationReport report = new EvaluationReport(metrics);
+        PerformanceMetrics metrics = new PerformanceMetrics( averageWaitingTime, averageTravelTime,  reportedErrors,  totalRequests,  successfulRequests, failedRequests);
+        EvaluationReport report = new EvaluationReport(scenarioname, metrics);
 
         // 3. Run the evaluation scenario 
         // boolean success = runner.execute();
