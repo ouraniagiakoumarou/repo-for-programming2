@@ -38,6 +38,14 @@ public class Elevator {
         return id;
     }
 
+    public int getMaxFloor() {
+        return maxFloor;
+    }
+
+    public int getMinFloor() {
+        return minFloor;
+    }
+
     public synchronized int getCurrentFloor() {
         return currentFloor;
     }
