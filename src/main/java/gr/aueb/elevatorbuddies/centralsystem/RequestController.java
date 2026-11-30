@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.io.InputStream;
+import java.io.OutputStream;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonParseException;
@@ -31,7 +32,7 @@ public class RequestController {
     public void startServer() {
         try {
             server = HttpServer.create(new InetSocketAddress(8080),0);
-            server.createContext("/api/central/request", this: : handleElevatorRequest);
+            server.createContext("/api/central/request", this:: handleElevatorRequest);
             server.setExecutor(null);
             server.start();
             System.out.println("Central System server started on port 8080");
@@ -51,7 +52,7 @@ public class RequestController {
         try {
             //read json
             InputStream inputStream = exchange.getRequestBody();
-            String requestBody = new String(inputStream.readAllBytes(), StandardCharSets.UTF_8);
+            String requestBody = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
             //empty request
             if (requestBody.isBlank()) {
                 sendResponse(exchange, 400, "{\" error\" : \"Empty request body.\"}");
@@ -92,7 +93,7 @@ public class RequestController {
             // successfull json
             JsonObject jsonResponse = new JsonObject();
             jsonResponse.addProperty("elevatorId", elevatorId);
-            sendRequest(exchange, 200, jsonResponse.toString());
+            sendResponse(exchange, 200, jsonResponse.toString());
 
         } catch (JsonParseException | IllegalStateException | UnsupportedOperationException e) {
             sendResponse(exchange, 400, "{\" error\":\"Invalid JSON request.\"}");
