@@ -1,6 +1,7 @@
 package gr.aueb.elevatorbuddies.centralsystem;
 import gr.aueb.elevatorbuddies.elevatorcontrol.Elevator;
-
+import java.util.Map;
+import java.util.HashMap;
 
 
 public class CentralSystemMain {
@@ -34,9 +35,10 @@ public class CentralSystemMain {
         }
         System.out.println("Starting Central System with " + numberOfElevators + " elevators and " + totalFloors + "floors...");
         // 3. Initialize core Central System classes
-        ElevatorRegistry registry = new ElevatorRegistry(numberOfElevators);
-        ElevatorAssigner assigner = new ElevatorAssigner(registry);
-        ElevatorClient client = new ElevatorClient();
+        ElevatorRegistry registry = new ElevatorRegistry();
+        ElevatorAssigner assigner = new ElevatorAssigner(registry, totalFloors);
+        Map<String, String> elevatorBaseUrls = new HashMap<>();
+        ElevatorClient client = new ElevatorClient(elevatorBaseUrls);
         RequestController controller = new RequestController(assigner, client, totalFloors);
 
         // 4. Start the REST server / request handling mechanism
