@@ -8,7 +8,6 @@ public class UserInterfaceMain {
         System.err.println("Error: Please provide a starting floor an an argument.");
         return;
     }
-    
     int  startFloor;
     // 2. Check if the value is a valid integer
     try {
@@ -29,8 +28,8 @@ public class UserInterfaceMain {
     System.out.println("User Interface started successfully with starting floor: " + startFloor);
     
     CentralSystemClient centralSystemClient = new CentralSystemClient(3, 200);
-    ConsoleUI consoleUI = new CosnoleUI(
-        client,
+    ConsoleUI consoleUI = new ConsoleUI(
+        centralSystemClient,
         startFloor,
         minFloor,
         maxFloor
