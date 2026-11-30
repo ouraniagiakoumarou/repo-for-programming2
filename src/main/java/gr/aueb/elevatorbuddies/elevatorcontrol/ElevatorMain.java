@@ -29,16 +29,35 @@ public class ElevatorMain {
         System.out.println("Starting Elevator #" + elevatorId + " in a building with " +totalFloors + " floors...");
 
         // 3. Initialize core Elevator Control components based on UML
-        int minFloor, maxFloor, startFloor;
-        String Id;
-        StopManager stopManager;
-        ElevatorSimulator Simulator;
-        long floorTravelTimes, doorTimeMs;
+        int minFloor = 0;
+        int  maxFloor = totalFloors -1;
+        int startFloor = minFloor;
+        String Id = "A";
+        long floorTravelTimes = 1000L;
+        long  doorTimeMs = 2000L;
         Elevator elevator = new Elevator(Id, startFloor, minFloor, maxFloor);
-        StopManager stoManager = new StopManager(elevator, minFloor, maxFloor);
-        ElevatorController control = new ElevatorController(elevator, stopManager, minFloor, maxFloor, simulator);
-        ElevatorSimulator simulator = new ElevatorSimulator(elevator, stopManager, floorTravelTimes, doorTimeMs);
 
+// Create StopManager
+StopManager stopManager = new StopManager(elevator, minFloor, maxFloor);
+
+// Create Simulator
+ElevatorSimulator simulator = new ElevatorSimulator(
+        elevator,
+        stopManager,
+        floorTravelTimes,
+        doorTimeMs
+);
+
+// Create Controller
+ElevatorController control = new ElevatorController(
+        elevator,
+        stopManager,
+        minFloor,
+        maxFloor,
+        simulator
+);
+        
+      
         // 4. Start simulation / control loop 
         // simulator.start();
 

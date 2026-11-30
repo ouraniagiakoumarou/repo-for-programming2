@@ -102,13 +102,6 @@ public class ElevatorController {
         }
     }
 
-    //temp interface for stopmanager
-     public interface StopManager {
-        boolean addStop(int floor);
-        List<Integer> getStops();
-        boolean hasPendingStops();
-        Integer getNextStop();
-        void completeStop(int floor);
-    }
+    
 }
 
